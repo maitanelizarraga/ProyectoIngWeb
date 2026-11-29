@@ -149,10 +149,25 @@ class TerminoGeneral(models.Model):
 # SUGERENCIAS  (feedback del usuario)
 # ============================================================
 class Sugerencia(models.Model):
-    nombre  = models.CharField(max_length=100)
-    email   = models.EmailField(blank=True)
-    mensaje = models.TextField()
-    fecha   = models.DateTimeField(default=timezone.now)
+    """Propuesta de término enviada por el usuario desde el formulario público.
+    Se guarda como pendiente de revisión; el administrador decidirá si se
+    convierte en TerminoGeneral.
+    """
+
+    # --- Datos del término propuesto ---
+    termino     = models.CharField(max_length=150)
+    definicion  = models.TextField(blank=True)
+    fuente      = models.CharField(max_length=200, blank=True)
+
+    subramas = models.ManyToManyField(
+        Subrama,
+        blank=True,
+        related_name='sugerencias',
+        help_text='Subramas a las que el usuario propone asociar el término.',
+    )
+
+    # --- Metadatos automáticos ---
+    fecha = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ['-fecha']
@@ -160,4 +175,4 @@ class Sugerencia(models.Model):
         verbose_name_plural = 'Sugerencias'
 
     def __str__(self):
-        return f'Sugerencia de {self.nombre} ({self.fecha:%Y-%m-%d})'
+        return f'Sugerencia: {self.termino} ({self.fecha:%Y-%m-%d})'

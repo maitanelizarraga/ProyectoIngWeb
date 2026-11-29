@@ -56,5 +56,15 @@ class TerminoGeneralAdmin(admin.ModelAdmin):
 
 @admin.register(Sugerencia)
 class SugerenciaAdmin(admin.ModelAdmin):
-    list_display    = ('nombre', 'email', 'fecha')
-    readonly_fields = ('fecha',)
+    list_display  = ('termino', 'definicion_corta', 'fuente', 'fecha')
+    list_filter   = ('subramas', 'fecha')
+    search_fields = ('termino', 'definicion', 'fuente')
+    filter_horizontal = ('subramas',)
+    readonly_fields   = ('fecha',)
+    ordering          = ('-fecha',)
+
+    @admin.display(description='Definición')
+    def definicion_corta(self, obj):
+        if not obj.definicion:
+            return '—'
+        return (obj.definicion[:60] + '…') if len(obj.definicion) > 60 else obj.definicion

@@ -1,8 +1,9 @@
 from django.shortcuts import render, get_object_or_404
-from .models import TerminoGeneral, Subrama
+from .models import TerminoGeneral, Subrama, Sugerencia
 from django.http import HttpResponse, HttpResponseRedirect
 from django.db.models import Q
-from .forms import TerminoForm
+from django.contrib import messages
+from .forms import TerminoForm, SugerenciaForm
 
 
 def index(request):
@@ -13,7 +14,7 @@ def index(request):
 
 def diccionario(request):
     consulta = request.GET.get('q', '').strip()
-    rama_id = request.GET.get('rama', '')         
+    rama_id = request.GET.get('rama', '')
 
     terminos = TerminoGeneral.objects.all()
 
@@ -76,19 +77,27 @@ def inicio(request):
     return render(request, 'myapp/inicio.html', context)
 
 def addPalabra(request):
+    """Formulario público: guarda como SUGERENCIA (pendiente de revisión)."""
     if request.method == 'POST':
-        form = TerminoForm(request.POST)
+        form = SugerenciaForm(request.POST)
         if form.is_valid():
-            nuevo_termino = form.save()
+            sugerencia = form.save(commit=False)
+            sugerencia.save()
+            form.save_m2m()  # imprescindible para guardar las subramas
 
-            return HttpResponseRedirect(f'/diccionario/{nuevo_termino.id}/')
+            messages.success(
+                request,
+                '¡Gracias! Tu propuesta se ha enviado y será revisada.'
+            )
+            return HttpResponseRedirect('/diccionario/')
     else:
-        form = TerminoForm()
-    return render(request, 'myapp/addPalabra.html', {'form': form})
+        form = SugerenciaForm()
 
+    return render(request, 'myapp/addPalabra.html', {'form': form})
 
 def galeria(request):
     return render(request, 'myapp/galeria.html')
+
 
 def ramasDerecho(request):
     ramas_publico = Subrama.objects.filter(
@@ -103,6 +112,7 @@ def ramasDerecho(request):
     }
 
     return render(request, 'myapp/ramasDerecho.html', context)
+
 
 def nuevas(request):
     ultimos_terminos = TerminoGeneral.objects.order_by('-created_at')[:5]

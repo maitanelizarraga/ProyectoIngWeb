@@ -48,8 +48,8 @@
             <nav aria-label="Menú principal">
                 <ul class="menu">
                     <li><a href="/inicio/" {% if request.resolver_match.url_name == 'inicio' %}aria-current="page"{% endif %} >Inicio</a></li>
-                    <li><a href="{% url 'diccionario' %}" {% if request.resolver_match.url_name == 'diccionario' %}aria-current="page"{% endif %}>Diccionario</a></li>
                     <li><a href="/ramasDerecho/" {% if request.path == '/ramasDerecho/' %}aria-current="page"{% endif %}>Ramas del Derecho</a></li>
+                    <li><a href="{% url 'diccionario' %}" {% if request.resolver_match.url_name == 'diccionario' %}aria-current="page"{% endif %}>Diccionario</a></li>
                     <li><a href="/galeria/" {% if request.path == '/galeria/' %}aria-current="page"{% endif %}>Galería</a></li>
                     <li><a href="/nuevas/" {% if request.path == '/nuevas/' %}aria-current="page"{% endif %}>Palabras Nuevas</a></li>
                 </ul>
