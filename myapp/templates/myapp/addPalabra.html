@@ -15,7 +15,7 @@
 
     <p class="texto-obligatorio">Los campos con * son obligatorios</p>
 
-    {# Mensajes de éxito/error #}
+    {# Mensajes de éxito/error (cuando el JavaScript no está activo) #}
     {% if messages %}
         <ul class="mensajes">
             {% for message in messages %}
@@ -23,6 +23,9 @@
             {% endfor %}
         </ul>
     {% endif %}
+
+    {# Mensaje que escribe el JavaScript al enviar #}
+    <p id="mensaje-envio" class="mensaje-envio" aria-live="polite"></p>
 
     <form method="post" class="formulario">
         {% csrf_token %}
@@ -33,6 +36,7 @@
                 {{ form.termino.errors }}
                 <label for="{{ form.termino.id_for_label }}">Palabra *</label>
                 {{ form.termino }}
+                <p id="aviso-palabra" class="aviso" aria-live="polite"></p>
             </div>
 
             <div class="campo">
@@ -66,4 +70,8 @@
 
 </div>
 
+{% endblock %}
+
+{% block js_especifico %}
+<script src="{% static 'js/addPalabra.js' %}"></script>
 {% endblock %}

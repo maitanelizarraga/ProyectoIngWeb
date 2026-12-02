@@ -1,0 +1,36 @@
+{% extends "myapp/base.html" %}
+{% block title %}Sugerencias enviadas{% endblock %}
+{% block content %}
+
+    <section class="contenedor">
+        <h1>Sugerencias enviadas</h1>
+        <p>Palabras propuestas por los usuarios, pendientes de revisión.</p>
+
+        {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if sugerencias %}
+            <ul>
+                {% for s in sugerencias %}
+                    <li>
+                        <strong>{{ s.termino }}</strong>
+                        <p>{{ s.definicion|truncatewords:30 }}</p>
+                        <a href="{% url 'editar_sugerencia' s.id %}">Editar</a>
+                        <a href="{% url 'eliminar_sugerencia' s.id %}">Eliminar</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Todavía no hay sugerencias.</p>
+        {% endif %}
+
+        <p><a href="{% url 'addPalabra' %}">+ Proponer una palabra</a></p>
+        <p><a href="{% url 'diccionario' %}">← Volver al diccionario</a></p>
+    </section>
+
+{% endblock %}

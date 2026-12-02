@@ -159,6 +159,25 @@
     min-height: 12rem;
 }
 
+.aviso {
+    margin: 0.25rem 0 0;
+    color: #B45309;
+    font-weight: 700;
+}
+
+.mensaje-envio {
+    margin: 0 0 1rem;
+    font-weight: 700;
+}
+
+.mensaje-envio--ok {
+    color: #1E7A3C;
+}
+
+.mensaje-envio--error {
+    color: #B91C1C;
+}
+
 /* Adaptación a móviles */
 
 @media (max-width: 600px) {

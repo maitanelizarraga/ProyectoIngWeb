@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from .models import TerminoGeneral, Subrama, Sugerencia
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
 from django.contrib import messages
 from .forms import TerminoForm, SugerenciaForm
@@ -122,3 +122,79 @@ def nuevas(request):
     }
 
     return render(request, 'myapp/nuevas.html', context)
+
+def sugerencias(request):
+    lista = Sugerencia.objects.all()
+    return render(request, 'myapp/sugerencias.html', {'sugerencias': lista})
+
+
+def editar_sugerencia(request, id_sugerencia):
+    sugerencia = get_object_or_404(Sugerencia, pk=id_sugerencia)
+
+    if request.method == 'POST':
+        form = SugerenciaForm(request.POST, instance=sugerencia) #para indicar que hay que modificar la existente
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'La sugerencia se ha modificado correctamente.')
+            return HttpResponseRedirect('/sugerencias/')
+    else:
+        form = SugerenciaForm(instance=sugerencia)
+
+    return render(request, 'myapp/editar_sugerencia.html', {'form': form})
+
+
+def eliminar_sugerencia(request, id_sugerencia):
+    sugerencia = get_object_or_404(Sugerencia, pk=id_sugerencia)
+
+    if request.method == 'POST':
+        sugerencia.delete()
+        messages.success(request, 'La sugerencia se ha eliminado.')
+        return HttpResponseRedirect('/sugerencias/')
+
+    return render(request, 'myapp/eliminar_sugerencia.html', {'sugerencia': sugerencia})
+
+def existe_en_diccionario(palabra):
+    # También detecta las parejas tipo "Abogado / Abogada" o "Socio o socia"
+    return TerminoGeneral.objects.filter(
+        Q(termino__iexact=palabra) |
+        Q(termino__istartswith=palabra + ' /') |
+        Q(termino__istartswith=palabra + ' o ')
+    ).exists()
+
+
+def comprobar_palabra(request):
+    palabra = request.GET.get('q', '').strip()
+
+    return JsonResponse({
+        'en_diccionario': existe_en_diccionario(palabra),
+        'en_sugerencias': Sugerencia.objects.filter(termino__iexact=palabra).exists(),
+    })
+
+
+def enviar_sugerencia(request):
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'mensaje': 'Petición no válida.'})
+
+    form = SugerenciaForm(request.POST)
+
+    if not form.is_valid():
+        return JsonResponse({
+            'ok': False,
+            'mensaje': 'Revisa el formulario: falta algún dato obligatorio.',
+        })
+
+    palabra = form.cleaned_data['termino']
+    if existe_en_diccionario(palabra):
+        return JsonResponse({
+            'ok': False,
+            'mensaje': 'Esta palabra ya está en el diccionario, no hace falta sugerirla.',
+        })
+
+    sugerencia = form.save(commit=False)
+    sugerencia.save()
+    form.save_m2m()
+
+    return JsonResponse({
+        'ok': True,
+        'mensaje': '¡Gracias! Tu propuesta se ha enviado y será revisada.',
+    })

@@ -1,0 +1,18 @@
+{% extends "myapp/base.html" %}
+{% block title %}Eliminar sugerencia{% endblock %}
+{% block content %}
+
+    <section class="contenedor">
+        <h1>Eliminar sugerencia</h1>
+
+        <p>¿Seguro que quieres eliminar la sugerencia <strong>{{ sugerencia.termino }}</strong>? Esta acción no se puede deshacer.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Sí, eliminar</button>
+        </form>
+
+        <p><a href="{% url 'sugerencias' %}">Cancelar</a></p>
+    </section>
+
+{% endblock %}
