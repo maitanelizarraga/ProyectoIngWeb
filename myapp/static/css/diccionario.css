@@ -208,18 +208,10 @@
 
 
 
-li.solo-eu {
-    display: none;
-}
-
-body.euskera li.solo-eu {
-    display: list-item;
-}
-
-body.euskera li.solo-es {
-    display: none;
-}
-
+/* DESPUÉS */
+#lista-terminos li.solo-eu { display: none; }
+body.euskera #lista-terminos li.solo-es { display: none; }
+body.euskera #lista-terminos li.solo-eu { display: list-item; }
 
 #lista-terminos ul {
     list-style: disc outside;
