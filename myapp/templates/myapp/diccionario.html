@@ -47,12 +47,15 @@
         </div>
 
         {% if grupos %}
+        <div id="lista-terminos">
             {% for grupo in grupos %}
                 <div class="grupo-letra">
                     <h2 class="letra-diccionario">{{ grupo.letra }}</h2>
                     <ul>
                         {% for termino in grupo.terminos %}
-                            <li class="{% if termino.termino_eu %}{% if termino.definicion %}{% else %}solo-eu{% endif %}{% else %}solo-es{% endif %}">
+                            <li class="{% if termino.termino_eu %}{% if termino.definicion %}{% else %}solo-eu{% endif %}{% else %}solo-es{% endif %}"
+                                data-letra-es="{{ termino.termino|first|upper }}"
+                                data-letra-eu="{% if termino.termino_eu %}{{ termino.termino_eu|first|upper }}{% else %}{{ termino.termino|first|upper }}{% endif %}">
                                 <a href="{% url 'detalle_termino' termino.id %}">
                                     {% if termino.termino_eu %}
                                         <span class="texto-es">{{ termino.termino }}</span>
@@ -76,6 +79,7 @@
                     </ul>
                 </div>
             {% endfor %}
+        </div>
         {% else %}
             {% if consulta %}
                 <p>No se encontraron resultados para "{{ consulta }}".</p>
