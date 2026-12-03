@@ -7,8 +7,20 @@ const norm = s => (s || '')
     .replace(/[\u0300-\u036f]/g, '')
     .toUpperCase();
 
-// Oculta las letras en las que no queda ningún término visible.
-// claseOculta es la clase de los términos que no existen en ese idioma.
+// Traduce los textos de la portada (index.html).
+function aplicarIdiomaIndex(idioma) {
+    const textosEs = document.querySelectorAll('.texto-es');
+    const textosEu = document.querySelectorAll('.texto-eu');
+
+    if (idioma === 'eu') {
+        textosEs.forEach(el => { el.style.display = 'none'; });
+        textosEu.forEach(el => { el.style.display = ''; });
+    } else {
+        textosEs.forEach(el => { el.style.display = ''; });
+        textosEu.forEach(el => { el.style.display = 'none'; });
+    }
+}
+
 function ocultarLetrasVacias(claseOculta) {
     let grupos = document.querySelectorAll('.grupo-letra');
 
@@ -30,34 +42,30 @@ function ocultarLetrasVacias(claseOculta) {
     }
 }
 
-// Reagrupa los términos por la letra del idioma activo.
-// letraAttr: 'letraEs' o 'letraEu' (corresponde a data-letra-es / data-letra-eu)
 function reagrupar(letraAttr) {
     const contenedor = document.getElementById('lista-terminos');
     if (!contenedor) return;
 
-    // 1. Recoger todos los <li> de todos los grupos
     const items = Array.from(contenedor.querySelectorAll('.grupo-letra li'));
     if (items.length === 0) return;
 
-    // 2. Ordenar por la letra del idioma activo y luego alfabéticamente
     items.sort((a, b) => {
         const la = norm(a.dataset[letraAttr]);
         const lb = norm(b.dataset[letraAttr]);
         if (la !== lb) return la.localeCompare(lb, 'eu');
-        const ta = a.querySelector('a').innerText.trim();
-        const tb = b.querySelector('a').innerText.trim();
+        const enlaceA = a.querySelector('a');
+        const enlaceB = b.querySelector('a');
+        const ta = enlaceA ? enlaceA.innerText.trim() : '';
+        const tb = enlaceB ? enlaceB.innerText.trim() : '';
         return ta.localeCompare(tb, 'eu');
     });
 
-    // 3. Agrupar por letra
     const grupos = {};
     items.forEach(li => {
         const letra = norm(li.dataset[letraAttr]) || '#';
         (grupos[letra] = grupos[letra] || []).push(li);
     });
 
-    // 4. Reconstruir el DOM
     contenedor.innerHTML = '';
     Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'eu')).forEach(letra => {
         const div = document.createElement('div');
@@ -76,28 +84,59 @@ function reagrupar(letraAttr) {
     });
 }
 
-let enDiccionario = document.getElementById('pagina-diccionario') !== null;
-let enDetalle = document.getElementById('pagina-detalle') !== null;
-
-// Solo en el diccionario y en la página de cada término se puede cambiar de idioma
-if (!enDiccionario && !enDetalle) {
-    botonEuskera.style.display = 'none';
+// Protección por si base.html no tiene los botones
+if (!botonEuskera || !botonCastellano) {
+    // No hay botones de idioma en esta página, no hacemos nada
 } else {
-    ocultarLetrasVacias('solo-eu');
 
-    botonEuskera.addEventListener('click', function () {
-        document.body.classList.add('euskera');
-        botonEuskera.classList.add('activo');
-        botonCastellano.classList.remove('activo');
-        reagrupar('letraEu');
-        ocultarLetrasVacias('solo-es');
-    });
+    let enDiccionario = document.getElementById('pagina-diccionario') !== null;
+    let enDetalle = document.getElementById('pagina-detalle') !== null;
+    let enIndex = document.querySelector('[data-pagina="index"]') !== null;
 
-    botonCastellano.addEventListener('click', function () {
-        document.body.classList.remove('euskera');
-        botonCastellano.classList.add('activo');
-        botonEuskera.classList.remove('activo');
-        reagrupar('letraEs');
+    if (!enDiccionario && !enDetalle && !enIndex) {
+        // Páginas no bilingües: ocultar ambos botones
+        botonEuskera.style.display = 'none';
+        botonCastellano.style.display = 'none';
+    } else if (enIndex) {
+        // Portada: solo traducimos textos
+        // Estado inicial: castellano
+        aplicarIdiomaIndex('es');
+
+        botonEuskera.addEventListener('click', function () {
+            document.body.classList.add('euskera');
+            document.documentElement.lang = 'eu';
+            botonEuskera.classList.add('activo');
+            botonCastellano.classList.remove('activo');
+            aplicarIdiomaIndex('eu');
+        });
+
+        botonCastellano.addEventListener('click', function () {
+            document.body.classList.remove('euskera');
+            document.documentElement.lang = 'es';
+            botonCastellano.classList.add('activo');
+            botonEuskera.classList.remove('activo');
+            aplicarIdiomaIndex('es');
+        });
+    } else {
+        // Diccionario o detalle
         ocultarLetrasVacias('solo-eu');
-    });
+
+        botonEuskera.addEventListener('click', function () {
+            document.body.classList.add('euskera');
+            document.documentElement.lang = 'eu';
+            botonEuskera.classList.add('activo');
+            botonCastellano.classList.remove('activo');
+            reagrupar('letraEu');
+            ocultarLetrasVacias('solo-es');
+        });
+
+        botonCastellano.addEventListener('click', function () {
+            document.body.classList.remove('euskera');
+            document.documentElement.lang = 'es';
+            botonCastellano.classList.add('activo');
+            botonEuskera.classList.remove('activo');
+            reagrupar('letraEs');
+            ocultarLetrasVacias('solo-eu');
+        });
+    }
 }

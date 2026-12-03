@@ -621,7 +621,7 @@ main button:hover {
 }
 
 body.euskera .texto-eu {
-    display: block;
+    display: revert;
 }
 
 body.euskera .texto-es {
