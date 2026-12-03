@@ -2,7 +2,7 @@
 {% block title %}{{ termino.termino }}{% endblock %}
 {% block content %}
 
-    <section class = "contenedor">
+    <section class="contenedor">
 
         <h1 id="pagina-detalle">
             {% if termino.termino_eu %}
@@ -35,13 +35,40 @@
             <div class="texto-eu" lang="eu">{{ termino.ejemplo_eu|linebreaks }}</div>
         {% endif %}
 
-        {% if termino.relacionados %}
-            <h2 class="texto-es">Términos relacionados</h2>
-            <p class="texto-es">{{ termino.relacionados }}</p>
+        {# ── TÉRMINOS RELACIONADOS EN CASTELLANO (enlazados) ── #}
+        {% if relacionados_enlazados %}
+            <div class="texto-es">
+                <h2>Términos relacionados</h2>
+                <ul class="relacionados">
+                    {% for rel in relacionados_enlazados %}
+                        <li>
+                            {% if rel.url %}
+                                <a href="{{ rel.url }}">{{ rel.nombre }}</a>
+                            {% else %}
+                                <span class="relacionado-sin-enlace" title="Este término aún no está en el diccionario">{{ rel.nombre }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
         {% endif %}
-        {% if termino.relacionados_eu %}
-            <h2 class="texto-eu" lang="eu">Erlazionatutako kontzeptuak</h2>
-            <p class="texto-eu" lang="eu">{{ termino.relacionados_eu }}</p>
+
+        {# ── TÉRMINOS RELACIONADOS EN EUSKERA (enlazados) ── #}
+        {% if relacionados_eu_enlazados %}
+            <div class="texto-eu" lang="eu">
+                <h2>Erlazionatutako kontzeptuak</h2>
+                <ul class="relacionados">
+                    {% for rel in relacionados_eu_enlazados %}
+                        <li>
+                            {% if rel.url %}
+                                <a href="{{ rel.url }}">{{ rel.nombre }}</a>
+                            {% else %}
+                                <span class="relacionado-sin-enlace">{{ rel.nombre }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
         {% endif %}
 
         {% if termino.subramas.all %}

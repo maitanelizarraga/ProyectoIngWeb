@@ -235,3 +235,41 @@ body.euskera #lista-terminos li.solo-eu { display: list-item; }
 #lista-terminos li > p {
     margin: 4px 0 0 0;
 }
+/* Términos relacionados (píldoras clicables) */
+.relacionados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.relacionados li {
+    display: inline;
+}
+
+.relacionados a {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid #1E7A3C;
+    border-radius: 62rem;
+    background: #FFFFFF;
+    color: #143D24;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.relacionados a:hover {
+    background: #1E7A3C;
+    color: #FFFFFF;
+}
+
+.relacionado-sin-enlace {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border: 2px dashed #9AA8BC;
+    border-radius: 62rem;
+    background: #F6F8FB;
+    color: #3D4A5C;
+}

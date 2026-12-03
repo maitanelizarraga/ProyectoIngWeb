@@ -3,6 +3,7 @@ from .models import TerminoGeneral, Subrama, Sugerencia
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
 from django.contrib import messages
+from django.urls import reverse
 from .forms import TerminoForm, SugerenciaForm
 
 
@@ -58,7 +59,39 @@ def diccionario(request):
 
 def detalle_termino(request, id_termino):
     termino = get_object_or_404(TerminoGeneral, pk=id_termino)
-    return render(request, 'myapp/detalle_termino.html', {'termino': termino})
+
+    # ── Términos relacionados (castellano) enlazados ──
+    relacionados_enlazados = []
+    if termino.relacionados:
+        nombres = [n.strip() for n in termino.relacionados.split(',') if n.strip()]
+        for nombre in nombres:
+            coincidencia = TerminoGeneral.objects.filter(
+                termino__iexact=nombre
+            ).first()
+            relacionados_enlazados.append({
+                'nombre': nombre,
+                'url': reverse('detalle_termino', args=[coincidencia.id]) if coincidencia else None,
+            })
+
+    # ── Términos relacionados (euskera) enlazados ──
+    relacionados_eu_enlazados = []
+    if termino.relacionados_eu:
+        nombres_eu = [n.strip() for n in termino.relacionados_eu.split(',') if n.strip()]
+        for nombre in nombres_eu:
+            coincidencia = TerminoGeneral.objects.filter(
+                termino_eu__iexact=nombre
+            ).first()
+            relacionados_eu_enlazados.append({
+                'nombre': nombre,
+                'url': reverse('detalle_termino', args=[coincidencia.id]) if coincidencia else None,
+            })
+
+    context = {
+        'termino': termino,
+        'relacionados_enlazados': relacionados_enlazados,
+        'relacionados_eu_enlazados': relacionados_eu_enlazados,
+    }
+    return render(request, 'myapp/detalle_termino.html', context)
 
 
 def portada(request):
@@ -75,6 +108,7 @@ def inicio(request):
         'palabras': palabras,
     }
     return render(request, 'myapp/inicio.html', context)
+
 
 def addPalabra(request):
     """Formulario público: guarda como SUGERENCIA (pendiente de revisión)."""
@@ -94,6 +128,7 @@ def addPalabra(request):
         form = SugerenciaForm()
 
     return render(request, 'myapp/addPalabra.html', {'form': form})
+
 
 def galeria(request):
     return render(request, 'myapp/galeria.html')
@@ -123,6 +158,7 @@ def nuevas(request):
 
     return render(request, 'myapp/nuevas.html', context)
 
+
 def sugerencias(request):
     lista = Sugerencia.objects.all()
     return render(request, 'myapp/sugerencias.html', {'sugerencias': lista})
@@ -132,7 +168,7 @@ def editar_sugerencia(request, id_sugerencia):
     sugerencia = get_object_or_404(Sugerencia, pk=id_sugerencia)
 
     if request.method == 'POST':
-        form = SugerenciaForm(request.POST, instance=sugerencia) #para indicar que hay que modificar la existente
+        form = SugerenciaForm(request.POST, instance=sugerencia)  # para indicar que hay que modificar la existente
         if form.is_valid():
             form.save()
             messages.success(request, 'La sugerencia se ha modificado correctamente.')
@@ -152,6 +188,7 @@ def eliminar_sugerencia(request, id_sugerencia):
         return HttpResponseRedirect('/sugerencias/')
 
     return render(request, 'myapp/eliminar_sugerencia.html', {'sugerencia': sugerencia})
+
 
 def existe_en_diccionario(palabra):
     # También detecta las parejas tipo "Abogado / Abogada" o "Socio o socia"
