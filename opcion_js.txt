@@ -1,0 +1,7 @@
+Opción de JavaScript elegida: Opción 2 (AJAX).
+
+Se ha implementado con fetch en myapp/static/js/addPalabra.js, en el formulario "Añadir palabra":
+- Mientras se escribe la palabra, se consulta por AJAX a /comprobar-palabra/ si ya existe en el diccionario 
+y se muestra un aviso.
+- Al enviar el formulario, se envía por AJAX a /enviar-sugerencia/ y se muestra el mensaje de sugerencia 
+enviada correctamente, sin recargar la página.

@@ -27,9 +27,10 @@ def diccionario(request):
     if consulta:
         terminos = terminos.filter(
             Q(termino__icontains=consulta) |
-            Q(definicion__icontains=consulta)
+            Q(definicion__icontains=consulta) |
+            Q(termino_eu__icontains=consulta) |
+            Q(definicion_eu__icontains=consulta)
         )
-
     terminos = list(terminos)
 
     # Ordenar alfabéticamente
