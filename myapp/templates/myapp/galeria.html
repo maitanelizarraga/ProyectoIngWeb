@@ -8,7 +8,6 @@
 {% endblock %}
 
 {% block content %}
-  <!--Galería (avance)-->
   <section class="contenedor seccion">
     <div class="seccion__cabeza seccion__cabeza-fila">
       <div>
@@ -36,11 +35,29 @@
       <article class="recurso">
         <div class="recurso__imagen recurso__imagen-infografia">
           <span class="etiqueta-oscura">Decálogo</span>
-          <img src="{% static 'img/decalogo.png' %}" alt="" width="140" height="140">
+          <button type="button" class="recurso__zoom" data-abrir-decalogo aria-label="Ampliar decálogo">
+            <img src="{% static 'img/decalogo.png' %}" alt="Decálogo de las ramas del Derecho" width="140" height="140">
+          </button>
         </div>
         <h3 class="recurso__titulo">Decálogo de las ramas del Derecho</h3>
         <p class="recurso__texto">Decálogo que resume y explica con imágenes las diferentes ramas del Derecho. </p>
       </article>
     </div>
   </section>
+
+  <dialog id="modal-decalogo" class="modal-imagen">
+    <img src="{% static 'img/decalogo.png' %}" alt="Decálogo de las ramas del Derecho ampliado">
+  </dialog>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('modal-decalogo');
+      const abrir = document.querySelector('[data-abrir-decalogo]');
+      if (!modal || !abrir) return;
+      abrir.addEventListener('click', () => modal.showModal());
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.close();
+      });
+    })();
+  </script>
 {% endblock %}

@@ -84,3 +84,30 @@
 .pastilla-activa:hover { 
   color: white; 
 }
+
+.recurso__zoom {
+  all: unset;
+  cursor: zoom-in;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-imagen {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+
+.modal-imagen img {
+  display: block;
+  max-width: 90vw;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  border-radius: 0.75rem;
+  background: #fff;
+}
