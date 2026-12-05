@@ -1,11 +1,5 @@
 from django.forms import ModelForm
-from .models import TerminoGeneral, Sugerencia
-
-
-class TerminoForm(ModelForm):
-    class Meta:
-        model = TerminoGeneral
-        fields = ['termino', 'definicion', 'subramas', 'fuente']
+from .models import Sugerencia
 
 
 class SugerenciaForm(ModelForm):

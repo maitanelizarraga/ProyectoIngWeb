@@ -4,7 +4,7 @@ from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.db.models import Q
 from django.contrib import messages
 from django.urls import reverse
-from .forms import TerminoForm, SugerenciaForm
+from .forms import SugerenciaForm
 
 
 def index(request):
@@ -94,9 +94,6 @@ def detalle_termino(request, id_termino):
     }
     return render(request, 'myapp/detalle_termino.html', context)
 
-
-def portada(request):
-    return render(request, 'myapp/index.html')
 
 
 def inicio(request):
